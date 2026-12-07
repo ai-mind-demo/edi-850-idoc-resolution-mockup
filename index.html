@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Agent for EDI 850 IDoc Resolution - Mock-up</title>
+<!-- IBM Carbon Design System v10 (local copy, see assets/) -->
+<link rel="stylesheet" href="assets/carbon-components.min.css">
+<style>
+  body { background:#f4f4f4; font-family:'IBM Plex Sans',-apple-system,'Segoe UI',sans-serif; }
+  main { margin-left:16rem; padding:4rem 2rem 3rem; max-width:96rem; }
+  .screen { display:none; } .screen.active { display:block; }
+  h1.page { font-size:2rem; font-weight:400; margin:0 0 .25rem; }
+  .sub { color:#525252; margin:0 0 1.5rem; }
+  .grid { display:grid; gap:1rem; }
+  .g5 { grid-template-columns:repeat(5,1fr); } .g3 { grid-template-columns:repeat(3,1fr); } .g2 { grid-template-columns:1fr 1fr; }
+  .kpi .v { font-size:2rem; font-weight:300; } .kpi .l { color:#525252; font-size:.875rem; } .kpi .t { color:#525252; font-size:.75rem; margin-top:.5rem; }
+  .bar-row { display:flex; align-items:center; gap:.75rem; margin:.5rem 0; font-size:.875rem; }
+  .bar-row .name { width:11rem; } .bar-row .bar { height:.75rem; background:#0f62fe; } .bar-row .bar.green { background:#24a148; } .bar-row .bar.yellow { background:#f1c21b; } .bar-row .bar.red { background:#da1e28; }
+  .bx--tile { background:#fff; } .section-title { font-size:1rem; font-weight:600; margin:0 0 .75rem; }
+  tr.row { cursor:pointer; } .toolbar { display:flex; gap:1rem; margin-bottom:1rem; align-items:flex-end; }
+  .mono { font-family:'IBM Plex Mono',monospace; }
+  .pad { padding:1rem 0; } .muted { color:#525252; } .small { font-size:.75rem; }
+  .actions { display:flex; gap:.5rem; margin-top:1rem; flex-wrap:wrap; }
+  .progress-wrap { background:#fff; padding:1rem; margin-bottom:1rem; overflow-x:auto; }
+  .tabpane { display:none; padding:1rem 0; } .tabpane.active { display:block; }
+  .cand { border:1px solid #e0e0e0; padding:1rem; margin-bottom:.5rem; background:#fff; display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+  .cand.sel { border-color:#0f62fe; box-shadow:inset 0 0 0 1px #0f62fe; }
+  .toast { position:fixed; top:4rem; right:1rem; z-index:9100; display:none; } .toast.show { display:block; }
+  .sample { color:#6f6f6f; font-size:.75rem; margin-top:1.5rem; }
+  .bx--side-nav { top:3rem; }
+  .bx--header__name { cursor:default; }
+  @media (max-width:1100px){ .g5{grid-template-columns:repeat(2,1fr);} .g3,.g2{grid-template-columns:1fr;} main{margin-left:3rem;} }
+
+  /* ===== Dashboard: SAP Fiori (Horizon-style) tiles, consulting layout ===== */
+  .screen { --f-good:#256f3a; --f-crit:#c35500; --f-neg:#aa0808; --f-neu:#0070f2; --f-text:#1d2d3e; --f-muted:#556b82; --f-line:#d9d9d9;
+    font-family:"72","72full",Arial,Helvetica,sans-serif; color:var(--f-text); -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+  .screen .eyebrow { font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; color:var(--f-neu); font-weight:700; margin-bottom:.5rem; }
+  .screen h1.page { font-size:1.75rem; font-weight:700; letter-spacing:-.01em; margin:0 0 .5rem; }
+  .screen .headline { font-size:1.125rem; line-height:1.5; max-width:62rem; margin:0 0 .25rem; color:var(--f-text); }
+  .screen .headline b { font-weight:700; }
+  .screen .sub { color:var(--f-muted); font-size:.875rem; margin:0 0 1.5rem; padding-bottom:1rem; border-bottom:2px solid var(--f-text); }
+  .screen .sec-label { display:flex; align-items:center; gap:.625rem; font-size:.875rem; font-weight:700; color:var(--f-text); margin:1.75rem 0 .75rem; }
+  .screen .sec-label span { display:inline-flex; width:1.25rem; height:1.25rem; border-radius:50%; background:var(--f-text); color:#fff; font-size:.75rem; align-items:center; justify-content:center; }
+  .screen .sec-label::after { content:""; flex:1; height:1px; background:var(--f-line); }
+  .tiles { display:grid; gap:1rem; }
+  .tiles.t5 { grid-template-columns:repeat(5,minmax(0,1fr)); } .tiles.t3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .ft { background:#fff; border-radius:1rem; box-shadow:0 0 .125rem 0 rgba(34,53,72,.2), 0 .125rem .25rem 0 rgba(34,53,72,.2); padding:1rem; min-height:11rem; display:flex; flex-direction:column; position:relative; transition:box-shadow .15s; }
+  .ft.click { cursor:pointer; } .ft.click:hover { box-shadow:0 0 .125rem 0 rgba(34,53,72,.3), 0 .5rem 1rem 0 rgba(34,53,72,.25); }
+  .ft::before { content:""; position:absolute; left:1rem; right:1rem; top:0; height:.1875rem; border-radius:0 0 .1875rem .1875rem; background:var(--f-neu); }
+  .ft.good::before { background:var(--f-good); } .ft.crit::before { background:var(--f-crit); } .ft.neg::before { background:var(--f-neg); }
+  .ft-h { font-size:.875rem; font-weight:700; line-height:1.25; color:var(--f-text); }
+  .ft-s { font-size:.75rem; color:var(--f-muted); margin-top:.125rem; }
+  .ft-body { margin-top:auto; display:flex; align-items:baseline; gap:.375rem; padding-top:.75rem; }
+  .ft-v { font-size:2.75rem; line-height:1; font-weight:300; letter-spacing:-.02em; }
+  .ft-u { font-size:1rem; color:var(--f-muted); }
+  .good .ft-v { color:var(--f-good); } .crit .ft-v { color:var(--f-crit); } .neg .ft-v { color:var(--f-neg); }
+  .ft-d { font-size:.75rem; margin-top:.375rem; font-weight:700; color:var(--f-muted); } .ft-d.good { color:var(--f-good); } .ft-d.neg { color:var(--f-neg); }
+  .ft-f { font-size:.75rem; color:var(--f-muted); margin-top:.5rem; padding-top:.5rem; border-top:1px solid #ededed; }
+  .ft-bar { position:relative; height:.375rem; border-radius:.1875rem; background:#e5e5e5; margin-top:.625rem; }
+  .ft-bar i { position:absolute; left:0; top:0; bottom:0; border-radius:.1875rem; background:var(--f-good); }
+  .ft-bar u { position:absolute; top:-.1875rem; bottom:-.1875rem; width:2px; background:var(--f-text); }
+  .ft.wide-body { min-height:17rem; } .ft.wide-body .ft-body { align-items:center; gap:1.25rem; margin:auto 0; padding:.5rem 0; }
+  .legend { font-size:.8125rem; display:grid; gap:.5rem; flex:1; } .legend div { display:flex; align-items:center; gap:.5rem; } .legend i { width:.75rem; height:.75rem; border-radius:.1875rem; display:inline-block; } .legend b { margin-left:auto; font-weight:700; }
+  .hbar { display:grid; grid-template-columns:8.5rem 1fr 1.5rem; align-items:center; gap:.5rem; font-size:.8125rem; margin:.4rem 0; }
+  .hbar .trk { height:.625rem; background:#eaecee; border-radius:.3125rem; overflow:hidden; } .hbar .trk i { display:block; height:100%; background:var(--f-neu); border-radius:.3125rem; } .hbar b { text-align:right; }
+  .alist { margin:.5rem 0 0; padding:0; list-style:none; flex:1; }
+  .alist li { display:flex; justify-content:space-between; align-items:center; gap:.5rem; padding:.5rem .5rem; margin:0 -.5rem; border-radius:.5rem; cursor:pointer; font-size:.8125rem; }
+  .alist li:hover { background:#eff4fa; } .alist .m { font-family:'IBM Plex Mono',monospace; font-weight:600; } .alist .d { color:var(--f-muted); font-size:.75rem; }
+  .pill { display:inline-block; padding:.125rem .5rem; border-radius:.5rem; font-size:.75rem; font-weight:700; background:#e5f2ff; color:#0057d2; white-space:nowrap; }
+  .pill.good { background:#f5fae5; color:var(--f-good); } .pill.neg { background:#ffeaf4; color:var(--f-neg); }
+  .ft.app { align-items:center; text-align:center; justify-content:center; min-height:10rem; }
+  .ft.app svg { width:2.5rem; height:2.5rem; stroke:var(--f-neu); fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; margin-bottom:.75rem; }
+  .ft.app .badge { position:absolute; top:.75rem; right:.75rem; min-width:1.5rem; height:1.5rem; padding:0 .4rem; border-radius:.75rem; background:var(--f-neg); color:#fff; font-size:.75rem; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .ft.app .badge.blue { background:var(--f-neu); }
+  .screen .src { font-size:.75rem; color:var(--f-muted); margin-top:1.75rem; padding-top:.75rem; border-top:1px solid var(--f-line); }
+  .client-logo { display:flex; align-items:center; gap:.5rem; padding-left:1rem; margin-left:.5rem; border-left:1px solid #525252; height:2rem; }
+  .client-logo span { color:#fff; font-size:.8125rem; font-weight:700; letter-spacing:.14em; line-height:1; } .client-logo small { display:block; font-size:.5625rem; letter-spacing:.2em; font-weight:400; color:#c6c6c6; margin-top:.2rem; }
+  @media (max-width:1300px){ .tiles.t5{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  @media (max-width:1100px){ .tiles.t3{grid-template-columns:1fr;} .tiles.t5{grid-template-columns:repeat(2,minmax(0,1fr));} }
+
+  /* ===== Fiori look applied to all other screens (Carbon components restyled) ===== */
+  .screen .bx--tile, .screen .progress-wrap, .screen .cand, .screen .bx--data-table-content, .screen .toolbar.card {
+    background:#fff; border:0; border-radius:1rem; box-shadow:0 0 .125rem 0 rgba(34,53,72,.2), 0 .125rem .25rem 0 rgba(34,53,72,.2); }
+  .screen .bx--tile { padding:1rem 1.25rem; min-height:0; position:relative; }
+  .screen .bx--tile::before { content:""; position:absolute; left:1rem; right:1rem; top:0; height:.1875rem; border-radius:0 0 .1875rem .1875rem; background:var(--f-neu); }
+  .screen .bx--tile.good::before { background:var(--f-good); } .screen .bx--tile.neg::before { background:var(--f-neg); } .screen .bx--tile.crit::before { background:var(--f-crit); }
+  .screen .section-title { font-size:.875rem; font-weight:700; color:var(--f-text); margin:0 0 .5rem; }
+  .screen .progress-wrap { padding:1rem 1.25rem; }
+  .screen .cand { padding:1rem 1.25rem; margin-bottom:.75rem; }
+  .screen .cand.sel { box-shadow:0 0 0 2px var(--f-neu), 0 .125rem .25rem 0 rgba(34,53,72,.2); }
+  .screen .bx--data-table-content { overflow:hidden; padding:.25rem 0 0; }
+  .screen .bx--data-table thead th, .screen .bx--data-table thead tr { background:#fff; color:var(--f-muted); }
+  .screen .bx--data-table th { font-size:.75rem; font-weight:700; text-transform:none; border-bottom:1px solid var(--f-line); }
+  .screen .bx--data-table th .bx--table-header-label { color:var(--f-muted); }
+  .screen .bx--data-table td { color:var(--f-text); background:#fff; border-top:0; border-bottom:1px solid #ededed; }
+  .screen .bx--data-table tbody tr:hover td { background:#eff4fa; }
+  .screen .bx--data-table-content .bx--data-table { background:#fff; }
+  .screen .bx--tile .bx--data-table th, .screen .bx--tile .bx--data-table td { background:transparent; }
+  .screen .bx--tag { border-radius:.5rem; font-weight:700; min-height:1.25rem; }
+  .screen .bx--tag--green { background:#f5fae5; color:var(--f-good); } .screen .bx--tag--red { background:#ffeaf4; color:var(--f-neg); }
+  .screen .bx--tag--blue { background:#e5f2ff; color:#0057d2; } .screen .bx--tag--gray, .screen .bx--tag--cool-gray { background:#ebf0f5; color:var(--f-muted); }
+  .screen .bx--btn { border-radius:.5rem; font-weight:700; }
+  .screen .bx--btn--primary { background:var(--f-neu); } .screen .bx--btn--primary:hover { background:#0058d6; }
+  .screen .bx--btn--tertiary { border-color:var(--f-neu); color:var(--f-neu); } .screen .bx--btn--tertiary:hover { background:var(--f-neu); color:#fff; }
+  .screen .bx--btn--danger { background:var(--f-neg); } .screen .bx--btn--ghost { color:var(--f-neu); }
+  .screen .bx--select-input, .screen .bx--text-area { border-radius:.5rem; background:#fff; box-shadow:inset 0 0 0 1px #bfc7cf; border:0; }
+  .screen .bx--label { color:var(--f-muted); font-weight:700; }
+  .screen .toolbar { background:#fff; border-radius:1rem; padding:.75rem 1.25rem; box-shadow:0 0 .125rem 0 rgba(34,53,72,.2), 0 .125rem .25rem 0 rgba(34,53,72,.2); }
+  .screen .bx--inline-notification { border-radius:.75rem; border:0; }
+  .screen .bx--tabs__nav-link { font-weight:700; color:var(--f-muted); } .screen .bx--tabs__nav-item--selected .bx--tabs__nav-link { color:var(--f-neu); border-bottom:2px solid var(--f-neu); }
+  .screen .sample { font-size:.75rem; color:var(--f-muted); margin-top:1.75rem; padding-top:.75rem; border-top:1px solid var(--f-line); }
+  .screen .bx--progress-step--complete .bx--progress-label, .screen .bx--progress-step--current .bx--progress-label { color:var(--f-text); font-weight:700; }
+  .screen .modetile { display:flex; flex-direction:column; gap:.25rem; }
+  .screen .modetile .ft-d { margin-top:.5rem; }
+
+
+</style>
+</head>
+<body>
+
+<header class="bx--header" aria-label="IBM Platform Name">
+  <span class="bx--header__name"><span class="bx--header__name--prefix">IBM&nbsp;</span>EDI 850 IDoc Resolution Agent</span>
+  <div style="margin-left:auto;padding-right:1rem;display:flex;gap:.5rem;align-items:center">
+    <span class="bx--tag bx--tag--purple">Shadow mode</span>
+    <span class="bx--tag bx--tag--cool-gray" id="version-tag">Mock-up v3</span>
+    <!-- Dummy client logo (placeholder, not a real brand) -->
+    <div class="client-logo" aria-label="Client logo (dummy)">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><polygon points="14,1 26,8 26,20 14,27 2,20 2,8" fill="#0f62fe"/><polygon points="14,6 21,10 21,18 14,22 7,18 7,10" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="14" cy="14" r="2.6" fill="#fff"/></svg>
+      <div><span>NORTHWIND</span><small>GLOBAL FOODS</small></div>
+    </div>
+  </div>
+</header>
+
+<nav class="bx--side-nav bx--side-nav--expanded bx--side-nav--ux" aria-label="Side navigation">
+  <ul class="bx--side-nav__items" id="nav">
+    <li class="bx--side-nav__item"><a class="bx--side-nav__link" href="#" data-goto="screen-dashboard"><span class="bx--side-nav__link-text">1. Dashboard</span></a></li>
+    <li class="bx--side-nav__item"><a class="bx--side-nav__link" href="#" data-goto="screen-queue"><span class="bx--side-nav__link-text">2. Exception queue</span></a></li>
+    <li class="bx--side-nav__item"><a class="bx--side-nav__link" href="#" data-goto="screen-case"><span class="bx--side-nav__link-text">3. Case detail</span></a></li>
+    <li class="bx--side-nav__item"><a class="bx--side-nav__link" href="#" data-goto="screen-approval"><span class="bx--side-nav__link-text">4. Approval review</span></a></li>
+    <li class="bx--side-nav__item"><a class="bx--side-nav__link" href="#" data-goto="screen-playbooks"><span class="bx--side-nav__link-text">5. Playbooks and guardrails</span></a></li>
+    <li class="bx--side-nav__item"><a class="bx--side-nav__link" href="#" data-goto="screen-audit"><span class="bx--side-nav__link-text">6. Audit trail</span></a></li>
+    <li class="bx--side-nav__item"><a class="bx--side-nav__link" href="#" data-goto="screen-pilot"><span class="bx--side-nav__link-text">7. Pilot readiness</span></a></li>
+  </ul>
+</nav>
+
+<div class="toast" id="toast">
+  <div class="bx--toast-notification bx--toast-notification--success" role="alert">
+    <div class="bx--toast-notification__details">
+      <h3 class="bx--toast-notification__title" id="toast-title"></h3>
+      <p class="bx--toast-notification__subtitle" id="toast-text"></p>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- 1. DASHBOARD -->
+<section class="screen" id="screen-dashboard">
+  <div class="eyebrow">AI-enabled OTC exception management &middot; EDI 850 / ORDERS</div>
+  <h1 class="page">Exception dashboard</h1>
+  <p class="headline" id="dash-headline"></p>
+  <p class="sub">Inbound ORDERS IDocs in status 51 and 56 &middot; one sales organization (pilot scope) &middot; shadow mode</p>
+
+  <div class="sec-label"><span>1</span>Performance against MVP targets</div>
+  <div class="tiles t5">
+    <div class="ft good"><div class="ft-h">Resolution time</div><div class="ft-s">Median, per failed IDoc</div>
+      <div class="ft-body"><span class="ft-v">14</span><span class="ft-u">min</span></div>
+      <div class="ft-d good">&#9660; from 6.5 h baseline</div><div class="ft-f">Target: hours to minutes</div></div>
+    <div class="ft crit"><div class="ft-h">Automation rate</div><div class="ft-s">Eligible errors resolved</div>
+      <div class="ft-body"><span class="ft-v">38</span><span class="ft-u">%</span></div>
+      <div class="ft-bar"><i style="width:38%;background:var(--f-crit)"></i><u style="left:30%"></u></div><div class="ft-f">MVP target: 30-50%</div></div>
+    <div class="ft good"><div class="ft-h">Reprocessing success</div><div class="ft-s">First attempt after fix</div>
+      <div class="ft-body"><span class="ft-v">92</span><span class="ft-u">%</span></div>
+      <div class="ft-bar"><i style="width:92%"></i><u style="left:90%"></u></div><div class="ft-f">Target: &ge;90% for approved rules</div></div>
+    <div class="ft good"><div class="ft-h">Manual touches</div><div class="ft-s">Per failed IDoc</div>
+      <div class="ft-body"><span class="ft-v">1.2</span></div>
+      <div class="ft-d good">&#9660; 54% vs 2.6 baseline</div><div class="ft-f">Target: 50%+ reduction</div></div>
+    <div class="ft good"><div class="ft-h">Business recovery</div><div class="ft-s">Orders released before cut-off</div>
+      <div class="ft-body"><span class="ft-v">41</span><span class="ft-u">of 44</span></div>
+      <div class="ft-bar"><i style="width:93%"></i></div><div class="ft-f">Value tracked by order</div></div>
+  </div>
+  <div class="tiles" style="margin-top:1rem;grid-template-columns:minmax(0,1fr)">
+    <div class="ft good" style="min-height:0;flex-direction:row;align-items:center;gap:1.5rem"><div><div class="ft-h">Control quality</div><div class="ft-s">Unauthorized master-data or configuration changes</div></div>
+      <div class="ft-body" style="margin:0;padding:0"><span class="ft-v">0</span></div><div class="ft-f" style="border:0;margin:0;padding:0;margin-left:auto">Target: zero &middot; go-live gate criterion</div></div>
+  </div>
+
+  <div class="sec-label"><span>2</span>Where the work sits</div>
+  <div class="tiles t3">
+    <div class="ft wide-body"><div class="ft-h">Open exceptions by autonomy mode</div><div class="ft-s">Auto-resolve, recommend + approve, human resolution</div>
+      <div class="ft-body" id="dash-donut"></div></div>
+    <div class="ft wide-body"><div class="ft-h">Exceptions by root-cause category</div><div class="ft-s">All IDocs in the current view</div>
+      <div style="margin:auto 0" id="dash-cats"></div></div>
+    <div class="ft wide-body"><div class="ft-h">Needs your attention</div><div class="ft-s">Cases awaiting approval</div>
+      <ul class="alist" id="dash-attn"></ul></div>
+  </div>
+
+  <div class="sec-label"><span>3</span>Go to</div>
+  <div class="tiles t5">
+    <div class="ft app click" data-goto="screen-queue"><span class="badge blue" id="bd-queue"></span>
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><div class="ft-h">Exception queue</div><div class="ft-s">Failed ORDERS IDocs</div></div>
+    <div class="ft app click" data-goto="screen-approval"><span class="badge" id="bd-appr"></span>
+      <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg><div class="ft-h">Approval review</div><div class="ft-s">Recommend + approve</div></div>
+    <div class="ft app click" data-goto="screen-playbooks">
+      <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.3 7.8-8 9-4.7-1.2-8-4.5-8-9V6z"/></svg><div class="ft-h">Playbooks and guardrails</div><div class="ft-s">Rules and limits</div></div>
+    <div class="ft app click" data-goto="screen-audit">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div class="ft-h">Audit trail</div><div class="ft-s">Every agent and human action</div></div>
+    <div class="ft app click" data-goto="screen-pilot">
+      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><div class="ft-h">Pilot readiness</div><div class="ft-s">10-week MVP and go-live gate</div></div>
+  </div>
+  <p class="src">Source: AI Agent for EDI 850 IDoc Error Resolution (use-case document), targets and automation boundaries. KPI values, counts and baselines are sample data for illustration only. Client name and logo are dummy placeholders.</p>
+</section>
+
+<!-- 2. QUEUE -->
+<section class="screen" id="screen-queue">
+  <div class="eyebrow">2 &middot; Work the exceptions</div><h1 class="page">Exception queue</h1>
+  <p class="sub">Failed inbound ORDERS IDocs. Select a row to open the case.</p>
+  <div class="toolbar">
+    <div class="bx--form-item"><label class="bx--label" for="f-status">Status</label>
+      <div class="bx--select"><div class="bx--select-input__wrapper"><select id="f-status" class="bx--select-input"><option value="">All</option><option>51</option><option>56</option></select></div></div></div>
+    <div class="bx--form-item"><label class="bx--label" for="f-mode">Autonomy mode</label>
+      <div class="bx--select"><div class="bx--select-input__wrapper"><select id="f-mode" class="bx--select-input"><option value="">All</option><option>Auto-resolve</option><option>Recommend + approve</option><option>Human resolution</option></select></div></div></div>
+    <div class="bx--form-item"><label class="bx--label" for="f-cat">Root-cause category</label>
+      <div class="bx--select"><div class="bx--select-input__wrapper"><select id="f-cat" class="bx--select-input"><option value="">All</option></select></div></div></div>
+  </div>
+  <div class="bx--data-table-content"><table class="bx--data-table">
+    <thead><tr><th>IDoc</th><th>Status</th><th>Status text</th><th>Sold-to</th><th>Category</th><th>Mode</th><th>Confidence</th><th>State</th></tr></thead>
+    <tbody id="queue-body"></tbody>
+  </table></div>
+  <p class="sample">Only IDoc 8000123456 comes from the document's worked example; other rows are sample data.</p>
+</section>
+
+<!-- 3. CASE DETAIL -->
+<section class="screen" id="screen-case">
+  <div class="actions" style="margin:0 0 1rem"><button class="bx--btn bx--btn--ghost bx--btn--sm" data-goto="screen-queue">&larr; Back to queue</button></div>
+  <div class="eyebrow">3 &middot; Case evidence and agent lifecycle</div><h1 class="page" id="case-title"></h1>
+  <p class="sub" id="case-sub"></p>
+  <div class="progress-wrap"><ul class="bx--progress" id="case-progress"></ul></div>
+  <div class="bx--tabs">
+    <ul class="bx--tabs__nav" id="case-tabs">
+      <li class="bx--tabs__nav-item bx--tabs__nav-item--selected"><a class="bx--tabs__nav-link" href="#" data-tab="tab-evidence">Evidence</a></li>
+      <li class="bx--tabs__nav-item"><a class="bx--tabs__nav-link" href="#" data-tab="tab-segments">Segments</a></li>
+      <li class="bx--tabs__nav-item"><a class="bx--tabs__nav-link" href="#" data-tab="tab-action">Proposed action</a></li>
+    </ul>
+  </div>
+  <div class="tabpane active" id="tab-evidence"></div>
+  <div class="tabpane" id="tab-segments"></div>
+  <div class="tabpane" id="tab-action"></div>
+  <p class="sample" id="case-note"></p>
+</section>
+
+<!-- 4. APPROVAL -->
+<section class="screen" id="screen-approval">
+  <div class="eyebrow">4 &middot; Human-in-the-loop control</div><h1 class="page">Approval review</h1>
+  <p class="sub">Recommend + approve mode: the agent prepares evidence, a human approves, then the agent executes.</p>
+  <div id="approval-empty" class="bx--inline-notification bx--inline-notification--info" style="display:none" role="alert"><div class="bx--inline-notification__details"><div class="bx--inline-notification__text-wrapper"><p class="bx--inline-notification__title">Nothing to approve</p><p class="bx--inline-notification__subtitle">No case is awaiting approval. Open the queue to check other cases.</p></div></div></div>
+  <div id="approval-body"></div>
+</section>
+
+<!-- 5. PLAYBOOKS -->
+<section class="screen" id="screen-playbooks">
+  <div class="eyebrow">5 &middot; Automation boundaries</div><h1 class="page">Playbooks and guardrails</h1>
+  <p class="sub">Approved resolution rules and the hard limits the agent works within.</p>
+  <div class="grid g3" style="margin-bottom:1rem">
+    <div class="bx--tile good"><span class="bx--tag bx--tag--green">Auto-resolve</span><p class="section-title" style="margin-top:.75rem">Low risk + deterministic</p><p class="small muted">Transient retry; approved UoM conversion; proven mapping rule.<br>Execute, reprocess, verify. Confidence 90-95%+.</p></div>
+    <div class="bx--tile"><span class="bx--tag bx--tag--blue">Recommend + approve</span><p class="section-title" style="margin-top:.75rem">Moderate risk or data ambiguity</p><p class="small muted">Ship-to/material candidate; date substitution; partner mapping proposal.<br>Prepare evidence, human approval, execute. Confidence 70-95%.</p></div>
+    <div class="bx--tile neg"><span class="bx--tag bx--tag--red">Human resolution</span><p class="section-title" style="margin-top:.75rem">High risk or configuration change</p><p class="small muted">Pricing/config defect; master-data creation; unknown error.<br>Create enriched case, assign owner, monitor. Below threshold.</p></div>
+  </div>
+  <div class="bx--inline-notification bx--inline-notification--warning" style="max-width:none" role="alert"><div class="bx--inline-notification__details"><div class="bx--inline-notification__text-wrapper"><p class="bx--inline-notification__title">Hard guardrails</p><p class="bx--inline-notification__subtitle">No direct table updates &bull; no unapproved configuration changes &bull; full audit trail &bull; reversible actions &bull; segregation of duties</p></div></div></div>
+  <div class="bx--data-table-content" style="margin-top:1rem"><table class="bx--data-table">
+    <thead><tr><th>Rule ID</th><th>Playbook</th><th>Mode</th><th>Threshold</th><th>Enabled</th></tr></thead>
+    <tbody id="rules-body"></tbody>
+  </table></div>
+  <p class="sample">Only MAT-001 appears in the document. Other rule IDs and thresholds are sample placeholders based on the examples on the automation-boundaries slide.</p>
+</section>
+
+<!-- 6. AUDIT -->
+<section class="screen" id="screen-audit">
+  <div class="eyebrow">6 &middot; Traceability</div><h1 class="page">Audit trail</h1>
+  <p class="sub">Every agent and human action, with before/after values and reversibility.</p>
+  <div class="toolbar">
+    <div class="bx--form-item"><label class="bx--label" for="a-case">Case</label>
+      <div class="bx--select"><div class="bx--select-input__wrapper"><select id="a-case" class="bx--select-input"><option value="">All cases</option></select></div></div></div>
+    <div class="bx--form-item"><label class="bx--label" for="a-actor">Actor</label>
+      <div class="bx--select"><div class="bx--select-input__wrapper"><select id="a-actor" class="bx--select-input"><option value="">All</option><option>AI agent</option><option>Human</option></select></div></div></div>
+  </div>
+  <div class="bx--data-table-content"><table class="bx--data-table">
+    <thead><tr><th>Time (sample)</th><th>IDoc</th><th>Actor</th><th>Action</th><th>Interface</th><th>Before</th><th>After</th><th>Reversible</th></tr></thead>
+    <tbody id="audit-body"></tbody>
+  </table></div>
+</section>
+
+<!-- 7. PILOT -->
+<section class="screen" id="screen-pilot">
+  <div class="eyebrow">7 &middot; MVP delivery and go-live gate</div><h1 class="page">Pilot readiness</h1>
+  <p class="sub">10-week MVP: shadow mode first, then low-risk auto-resolution after control sign-off.</p>
+  <div class="progress-wrap"><ul class="bx--progress" id="phase-progress"></ul></div>
+  <div class="grid g2">
+    <div class="bx--tile">
+      <p class="section-title">Pilot scope</p>
+      <ul class="small">
+        <li>Inbound EDI 850 / ORDERS only</li><li>Status 51 / 56</li><li>One company code or sales organization</li><li>Top 3-5 recurring errors</li><li>Human-in-the-loop by default</li>
+      </ul>
+      <p class="section-title" style="margin-top:1rem">Out of scope</p>
+      <ul class="small"><li>Other message types and outbound EDI</li><li>Pricing or configuration changes</li><li>Master-data creation</li><li>Direct table updates</li><li>Unknown or high-risk errors (human-owned)</li></ul>
+    </div>
+    <div class="bx--tile">
+      <p class="section-title">Go-live gate</p>
+      <table class="bx--data-table"><thead><tr><th>Criterion</th><th>Target</th><th>Sample result</th><th>Gate</th></tr></thead>
+        <tbody>
+          <tr><td>Correct classification</td><td>&ge;95%</td><td>96.4%</td><td><span class="bx--tag bx--tag--green">Pass</span></td></tr>
+          <tr><td>Unauthorized master/config changes</td><td>0</td><td>0</td><td><span class="bx--tag bx--tag--green">Pass</span></td></tr>
+          <tr><td>Successful reprocessing (approved auto-resolution rules)</td><td>&ge;90%</td><td>87.5%</td><td><span class="bx--tag bx--tag--red">Not met</span></td></tr>
+        </tbody></table>
+      <div class="bx--inline-notification bx--inline-notification--info" style="max-width:none;margin-top:1rem" role="alert"><div class="bx--inline-notification__details"><div class="bx--inline-notification__text-wrapper"><p class="bx--inline-notification__title">Shadow mode active</p><p class="bx--inline-notification__subtitle">Auto-resolution stays off until all gate criteria pass and controls sign off.</p></div></div></div>
+    </div>
+  </div>
+  <p class="sample">Targets and phases come from the use-case document. Results shown are sample values.</p>
+</section>
+
+</main>
+
+<!-- Approval confirmation modal -->
+<div class="bx--modal" id="modal" role="dialog" aria-modal="true" tabindex="-1">
+  <div class="bx--modal-container">
+    <div class="bx--modal-header"><p class="bx--modal-header__label">Confirm decision</p><p class="bx--modal-header__heading" id="modal-heading"></p></div>
+    <div class="bx--modal-content"><p id="modal-text"></p></div>
+    <div class="bx--modal-footer">
+      <button class="bx--btn bx--btn--secondary" id="modal-cancel">Cancel</button>
+      <button class="bx--btn bx--btn--primary" id="modal-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- Sample data (only 8000123456 is from the document) ---------- */
+const STEPS = ['Detect','Inspect','Validate','Decide','Resolve','Verify'];
+const CASES = [
+ { id:'8000123456', status:'51', text:'Material does not exist', soldTo:'1000456', cat:'Material & item', mode:'Auto-resolve', conf:98, state:'Resolved', done:6, rule:'MAT-001',
+   steps:['IDoc 8000123456, status 51 "Material does not exist"','Read segment E1EDP19: customer material ABC100, sold-to 1000456','CMIR maps ABC100 to material 456789; material extended to sales area/plant','Rule MAT-001 approved; confidence 98%; low-risk correction','Apply approved mapping; reprocess through controlled service','IDoc status 53; sales order created; case and evidence logged'],
+   seg:[['E1EDK01','Header general data','OK'],['E1EDKA1','Partner: sold-to 1000456','OK'],['E1EDP01','Item 000010','OK'],['E1EDP19','Qualifier 002 / customer material ABC100','Error: material not found']],
+   cands:[{v:'Material 456789',c:98,b:'CMIR ABC100 -> 456789, extended to sales area/plant'}], action:'Apply approved mapping via controlled service, then reprocess.', owner:'-', note:'This case follows the document\'s worked example (material mapping failure).' },
+ { id:'8000123471', status:'51', text:'Unit of measure invalid', soldTo:'1000312', cat:'Material & item', mode:'Auto-resolve', conf:96, state:'In progress', done:4, rule:'UOM-001',
+   steps:['IDoc status 51, unit of measure invalid (sample)','Read E1EDP01 unit "CV" (sample)','Approved UoM conversion CV -> PCE exists (sample)','Rule UOM-001 approved; confidence 96% (sample)','Pending','Pending'],
+   seg:[['E1EDP01','Item 000010 unit CV','Error: invalid UoM']], cands:[{v:'Convert CV to PCE',c:96,b:'Approved conversion table (sample)'}], action:'Apply approved UoM conversion, then reprocess.', owner:'-', note:'Sample case.' },
+ { id:'8000123488', status:'51', text:'Ship-to partner not found', soldTo:'1000521', cat:'Partner & customer', mode:'Recommend + approve', conf:82, state:'Awaiting approval', done:4, rule:'PTN-002',
+   steps:['IDoc status 51, ship-to not mapped (sample)','Read E1EDKA1 ship-to qualifier WE, external ID "DC-77" (sample)','Two candidate ship-to partners found for sold-to 1000521 (sample)','Confidence 82%; approval required (moderate risk, data ambiguity)','Pending approval','Pending'],
+   seg:[['E1EDKA1','WE / external ID DC-77','Error: partner not mapped'],['E1EDP01','Item 000010','OK']],
+   cands:[{v:'Ship-to 2000871',c:82,b:'Address match and last 6 orders (sample)'},{v:'Ship-to 2000874',c:61,b:'Same region, fewer prior orders (sample)'}], action:'Add partner mapping for DC-77 to the selected ship-to via approved API, then reprocess.', owner:'OTC analyst', note:'Sample case.' },
+ { id:'8000123490', status:'56', text:'IDoc with errors added', soldTo:'1000198', cat:'Order validation', mode:'Recommend + approve', conf:78, state:'Awaiting approval', done:4, rule:'DAT-003',
+   steps:['IDoc status 56, requested delivery date invalid (sample)','Read E1EDK03 delivery date falls on a non-working day (sample)','Next valid working day found in plant calendar (sample)','Confidence 78%; approval required (date substitution)','Pending approval','Pending'],
+   seg:[['E1EDK03','Delivery date 2026-12-25','Error: non-working day']],
+   cands:[{v:'Date 2026-12-28',c:78,b:'Next working day in plant calendar (sample)'},{v:'Date 2026-12-24',c:52,b:'Previous working day (sample)'}], action:'Substitute delivery date, then reprocess.', owner:'OTC analyst', note:'Sample case.' },
+ { id:'8000123502', status:'51', text:'Duplicate customer PO', soldTo:'1000777', cat:'Order validation', mode:'Human resolution', conf:54, state:'Routed to OTC team', done:4, rule:'-',
+   steps:['IDoc status 51, duplicate customer PO (sample)','PO "PO-88123" already on sales order 5000011982 (sample)','Cannot tell resubmission from true duplicate','Confidence 54%, below threshold; human resolution','Enriched case created and assigned to OTC team','Pending'],
+   seg:[['E1EDK02','PO number PO-88123','Error: duplicate']], cands:[], action:'No automated action. Case assigned to the owning team with evidence attached.', owner:'OTC team', note:'Sample case.' },
+ { id:'8000123517', status:'51', text:'Pricing condition missing', soldTo:'1000903', cat:'Commercial rules', mode:'Human resolution', conf:61, state:'Routed to SD config team', done:4, rule:'-',
+   steps:['IDoc status 51, no valid pricing condition (sample)','Condition record missing for material/customer (sample)','Fix needs pricing/config change (out of scope for agent)','Confidence 61%; high risk; human resolution','Enriched case created and assigned to pricing / SD config','Pending'],
+   seg:[['E1EDP05','Condition PR00','Error: no valid record']], cands:[], action:'No automated action. Configuration changes are human-owned.', owner:'Pricing / SD config', note:'Sample case.' },
+ { id:'8000123523', status:'51', text:'Temporary lock', soldTo:'1000456', cat:'Technical processing', mode:'Auto-resolve', conf:94, state:'Resolved', done:6, rule:'TRY-001',
+   steps:['IDoc status 51, object locked (sample)','Lock released after 4 minutes (sample)','Transient error confirmed (sample)','Rule TRY-001 approved; confidence 94% (sample)','Reprocess through controlled service','IDoc status 53; sales order created (sample)'],
+   seg:[['EDIDS','Status record','Lock detected']], cands:[{v:'Retry',c:94,b:'Transient lock cleared (sample)'}], action:'Retry processing.', owner:'-', note:'Sample case.' },
+ { id:'8000123531', status:'51', text:'Customer not extended to sales area', soldTo:'1001044', cat:'Partner & customer', mode:'Human resolution', conf:48, state:'Routed to MDM', done:4, rule:'-',
+   steps:['IDoc status 51, customer not extended to sales area (sample)','Customer master lacks sales area data (sample)','Master-data creation is out of scope for agent','Confidence 48%; human resolution','Enriched case created and assigned to MDM','Pending'],
+   seg:[['E1EDKA1','Sold-to 1001044','Error: sales area missing']], cands:[], action:'No automated action. Master-data creation is human-owned.', owner:'MDM team', note:'Sample case.' }
+];
+const RULES = [
+ ['MAT-001','Customer material mapped through CMIR','Auto-resolve','>=95%',true],
+ ['UOM-001','Approved unit-of-measure conversion','Auto-resolve','>=95%',true],
+ ['TRY-001','Transient lock / job retry','Auto-resolve','>=90%',true],
+ ['PTN-002','Ship-to / partner mapping proposal','Recommend + approve','70-95%',true],
+ ['DAT-003','Delivery date substitution','Recommend + approve','70-95%',true]
+];
+const AUDIT = [
+ ['09:02','8000123456','AI agent','Read IDoc control, data and status records','Read API','-','-','n/a'],
+ ['09:03','8000123456','AI agent','Applied approved mapping (rule MAT-001)','Approved service (RAP/OData)','ABC100: unmapped','ABC100 -> 456789','Yes'],
+ ['09:04','8000123456','AI agent','Reprocessed IDoc','Controlled reprocessing service','Status 51','Status 53; sales order created','Yes'],
+ ['09:20','8000123488','AI agent','Prepared recommendation, 2 candidates','Read API','-','Confidence 82%','n/a']
+];
+const MODE_TAG = {'Auto-resolve':'green','Recommend + approve':'blue','Human resolution':'red'};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let currentCase = CASES[0].id, approvalCase = null, pendingDecision = null;
+const byId = id => CASES.find(c => c.id === id);
+const stateTag = s => `<span class="bx--tag bx--tag--${/Resolved/.test(s)?'green':/approval/.test(s)?'blue':/Routed/.test(s)?'red':'gray'}">${s}</span>`;
+const modeTag = m => `<span class="bx--tag bx--tag--${MODE_TAG[m]}">${m}</span>`;
+
+/* ---------- Navigation ---------- */
+function show(id){
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  $$('#nav a').forEach(a => { const on = a.dataset.goto === id; a.classList.toggle('bx--side-nav__link--current', on); on ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'); });
+  if (id==='screen-dashboard') renderDashboard();
+  if (id==='screen-queue') renderQueue();
+  if (id==='screen-case') renderCase();
+  if (id==='screen-approval') renderApproval();
+  if (id==='screen-audit') renderAudit();
+  window.scrollTo(0,0);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-goto]'); if (t){ e.preventDefault(); show(t.dataset.goto); }
+  const tab = e.target.closest('[data-tab]'); if (tab){ e.preventDefault(); selectTab(tab.dataset.tab); }
+});
+
+/* ---------- Dashboard ---------- */
+function renderDashboard(){
+  const open = CASES.filter(c=>!/Resolved/.test(c.state));
+  const awaiting = CASES.filter(c=>c.state==='Awaiting approval');
+  const humans = open.filter(c=>c.mode==='Human resolution').length;
+  const cnt = (k,v,arr) => arr.filter(c=>c[k]===v).length;
+  $('#dash-headline').innerHTML = `<b>${open.length} open exceptions:</b> ${awaiting.length} awaiting approval, ${humans} routed to owning teams. ${CASES.length-open.length} resolved in this view.`;
+  const modes = [['Auto-resolve','#256f3a'],['Recommend + approve','#0070f2'],['Human resolution','#aa0808']].map(([m,col])=>[m,col,cnt('mode',m,open)]);
+  let acc = 0; const stops = modes.map(([,col,n])=>{ const s=acc; acc+=n/Math.max(open.length,1)*100; return `${col} ${s}% ${acc}%`; }).join(',');
+  $('#dash-donut').innerHTML = `<div style="width:8rem;height:8rem;flex:none;border-radius:50%;background:conic-gradient(${stops});display:flex;align-items:center;justify-content:center"><div style="width:5.25rem;height:5.25rem;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:1.75rem;font-weight:300;line-height:1">${open.length}</span><span style="font-size:.6875rem;color:#556b82">open</span></div></div>
+    <div class="legend">${modes.map(([m,col,n])=>`<div><i style="background:${col}"></i>${m}<b>${n}</b></div>`).join('')}</div>`;
+  const cats = [...new Set(CASES.map(c=>c.cat))].map(k=>[k,cnt('cat',k,CASES)]); const mx = Math.max(...cats.map(c=>c[1]));
+  $('#dash-cats').innerHTML = cats.map(([k,n])=>`<div class="hbar"><span>${k}</span><div class="trk"><i style="width:${n/mx*100}%"></i></div><b>${n}</b></div>`).join('');
+  $('#dash-attn').innerHTML = awaiting.map(c=>`<li data-case="${c.id}"><div><div class="m">${c.id}</div><div class="d">${c.text}</div></div><span class="pill">${c.conf}%</span></li>`).join('') || '<li style="cursor:default"><span class="d">Nothing awaiting approval.</span></li>';
+  $('#dash-attn').onclick = e => { const li = e.target.closest('li[data-case]'); if (li){ approvalCase = li.dataset.case; show('screen-approval'); } };
+  $('#bd-queue').textContent = open.length; $('#bd-appr').textContent = awaiting.length; $('#bd-appr').style.display = awaiting.length ? 'flex' : 'none';
+}
+
+/* ---------- Queue ---------- */
+function renderQueue(){
+  const f = {status:$('#f-status').value, mode:$('#f-mode').value, cat:$('#f-cat').value};
+  $('#queue-body').innerHTML = CASES.filter(c => (!f.status||c.status===f.status)&&(!f.mode||c.mode===f.mode)&&(!f.cat||c.cat===f.cat)).map(c =>
+   `<tr class="row" data-case="${c.id}"><td class="mono">${c.id}</td><td>${c.status}</td><td>${c.text}</td><td class="mono">${c.soldTo}</td><td>${c.cat}</td><td>${modeTag(c.mode)}</td><td>${c.conf}%</td><td>${stateTag(c.state)}</td></tr>`).join('') || '<tr><td colspan="8">No IDocs match the filters.</td></tr>';
+}
+$('#f-cat').innerHTML += [...new Set(CASES.map(c=>c.cat))].map(k=>`<option>${k}</option>`).join('');
+['#f-status','#f-mode','#f-cat'].forEach(s => $(s).addEventListener('change', renderQueue));
+$('#queue-body').addEventListener('click', e => { const r = e.target.closest('tr[data-case]'); if (r){ currentCase = r.dataset.case; show('screen-case'); }});
+
+/* ---------- Case detail ---------- */
+function icon(kind){
+  const ring = 'M8 1C4.1 1 1 4.1 1 8s3.1 7 7 7 7-3.1 7-7-3.1-7-7-7zm0 13c-3.3 0-6-2.7-6-6s2.7-6 6-6 6 2.7 6 6-2.7 6-6 6z';
+  const chk = 'M8 1C4.1 1 1 4.1 1 8s3.1 7 7 7 7-3.1 7-7-3.1-7-7-7zM7 11L4 8l.9-.9L7 9.2l4.1-4.1.9.9L7 11z';
+  return `<svg width="16" height="16" viewBox="0 0 16 16"><path d="${kind==='complete'?chk:ring}"/>${kind==='current'?'<circle cx="8" cy="8" r="3"/>':''}</svg>`;
+}
+function progress(el, labels, done, sub){
+  el.innerHTML = labels.map((l,i) => { const k = i<done?'complete':i===done?'current':'incomplete';
+    return `<li class="bx--progress-step bx--progress-step--${k}"><div class="bx--progress-step-button bx--progress-step-button--unclickable">${icon(k)}<p class="bx--progress-label">${l}</p><span class="bx--progress-line"></span></div></li>`; }).join('');
+}
+function selectTab(id){
+  $$('.tabpane').forEach(p => p.classList.toggle('active', p.id===id));
+  $$('#case-tabs li').forEach(li => li.classList.toggle('bx--tabs__nav-item--selected', li.querySelector('a').dataset.tab===id));
+}
+function renderCase(){
+  const c = byId(currentCase);
+  $('#case-title').textContent = 'IDoc ' + c.id;
+  $('#case-sub').innerHTML = `Status ${c.status} &middot; ${c.text} &middot; ${modeTag(c.mode)} &middot; confidence ${c.conf}% &middot; ${stateTag(c.state)}`;
+  progress($('#case-progress'), STEPS, c.done);
+  $('#tab-evidence').innerHTML = `<table class="bx--data-table"><thead><tr><th>Step</th><th>Finding</th></tr></thead><tbody>${STEPS.map((s,i)=>`<tr><td><strong>${i+1}. ${s}</strong></td><td>${c.steps[i]}</td></tr>`).join('')}</tbody></table>`;
+  $('#tab-segments').innerHTML = `<table class="bx--data-table"><thead><tr><th>Segment</th><th>Content</th><th>Result</th></tr></thead><tbody>${c.seg.map(s=>`<tr><td class="mono">${s[0]}</td><td>${s[1]}</td><td>${/^Error|Lock/.test(s[2])?'<span class="bx--tag bx--tag--red">'+s[2]+'</span>':'<span class="bx--tag bx--tag--green">'+s[2]+'</span>'}</td></tr>`).join('')}</tbody></table>`;
+  let act = `<div class="bx--tile"><p class="section-title">Proposed action</p><p>${c.action}</p><p class="small muted">Owner: ${c.owner} &middot; Rule: ${c.rule}</p>`;
+  act += `<div class="actions">`;
+  if (c.state==='Awaiting approval') act += `<button class="bx--btn bx--btn--primary" id="to-approval">Review and approve</button>`;
+  act += `<button class="bx--btn bx--btn--tertiary" data-goto="screen-audit">View audit trail</button></div></div>`;
+  if (/Resolved/.test(c.state)) act += `<div class="bx--inline-notification bx--inline-notification--success" style="max-width:none;margin-top:1rem"><div class="bx--inline-notification__details"><div class="bx--inline-notification__text-wrapper"><p class="bx--inline-notification__title">Learn</p><p class="bx--inline-notification__subtitle">Outcome captured and added to the resolution knowledge base.</p></div></div></div>`;
+  $('#tab-action').innerHTML = act;
+  const btn = $('#to-approval'); if (btn) btn.onclick = () => { approvalCase = c.id; show('screen-approval'); };
+  $('#case-note').textContent = c.note;
+  selectTab('tab-evidence');
+}
+
+/* ---------- Approval ---------- */
+function renderApproval(){
+  const awaiting = CASES.filter(c => c.state==='Awaiting approval');
+  let c = approvalCase && byId(approvalCase).state==='Awaiting approval' ? byId(approvalCase) : awaiting[0];
+  $('#approval-empty').style.display = c ? 'none' : 'flex';
+  if (!c){ $('#approval-body').innerHTML=''; return; }
+  approvalCase = c.id;
+  const sel = c.cands[0];
+  $('#approval-body').innerHTML = `
+   <div class="toolbar"><div class="bx--form-item"><label class="bx--label" for="ap-pick">Case awaiting approval</label><div class="bx--select"><div class="bx--select-input__wrapper"><select id="ap-pick" class="bx--select-input">${awaiting.map(a=>`<option value="${a.id}" ${a.id===c.id?'selected':''}>${a.id} - ${a.text}</option>`).join('')}</select></div></div></div></div>
+   <div class="grid g2">
+    <div>
+     <div class="bx--tile" style="margin-bottom:1rem"><p class="section-title">Evidence summary</p>
+       <p><strong>${c.text}</strong> (status ${c.status}), sold-to <span class="mono">${c.soldTo}</span></p>
+       <ul class="small" style="margin-top:.5rem">${c.steps.slice(0,4).map(s=>`<li>${s}</li>`).join('')}</ul></div>
+     <p class="section-title">Candidate corrections</p>
+     <div id="cands">${c.cands.map((x,i)=>`<div class="cand ${i===0?'sel':''}" data-i="${i}"><div><strong>${x.v}</strong><div class="small muted">${x.b}</div></div><span class="bx--tag bx--tag--${x.c>=70?'blue':'gray'}">${x.c}%</span></div>`).join('')}</div>
+    </div>
+    <div class="bx--tile">
+     <p class="section-title">Decision</p>
+     <p class="small muted">Rule ${c.rule} &middot; Recommend + approve (70-95% confidence). The agent executes only after approval.</p>
+     <div class="bx--inline-notification bx--inline-notification--info" style="max-width:none;margin:1rem 0"><div class="bx--inline-notification__details"><div class="bx--inline-notification__text-wrapper"><p class="bx--inline-notification__title">Segregation of duties</p><p class="bx--inline-notification__subtitle">The approver cannot be the person who changed the underlying rule.</p></div></div></div>
+     <div class="bx--form-item"><label class="bx--label" for="ap-comment">Approver comment</label><textarea id="ap-comment" class="bx--text-area" rows="3" placeholder="Optional"></textarea></div>
+     <div class="actions"><button class="bx--btn bx--btn--primary" id="btn-approve">Approve</button><button class="bx--btn bx--btn--danger" id="btn-reject">Reject</button><button class="bx--btn bx--btn--tertiary" id="btn-reassign">Reassign</button></div>
+    </div>
+   </div>`;
+  $('#ap-pick').onchange = e => { approvalCase = e.target.value; renderApproval(); };
+  $('#cands').onclick = e => { const d = e.target.closest('.cand'); if (d){ $$('#cands .cand').forEach(x=>x.classList.remove('sel')); d.classList.add('sel'); } };
+  const sv = () => { const i = +($('#cands .cand.sel')||{dataset:{i:0}}).dataset.i; return c.cands[i]; };
+  $('#btn-approve').onclick = () => openModal('approve', c, sv());
+  $('#btn-reject').onclick = () => openModal('reject', c, sv());
+  $('#btn-reassign').onclick = () => openModal('reassign', c, sv());
+}
+function openModal(kind, c, cand){
+  pendingDecision = {kind, c, cand};
+  const label = {approve:'Approve correction', reject:'Reject recommendation', reassign:'Reassign case'}[kind];
+  $('#modal-heading').textContent = label + ' - IDoc ' + c.id;
+  $('#modal-text').textContent = kind==='approve' ? `The agent will apply "${cand.v}", reprocess the IDoc and verify status 53.` : kind==='reject' ? 'The case will be routed to the owning team for human resolution.' : 'The case will be assigned to another analyst.';
+  $('#modal').classList.add('is-visible');
+}
+$('#modal-cancel').onclick = () => $('#modal').classList.remove('is-visible');
+$('#modal-ok').onclick = () => {
+  const {kind, c, cand} = pendingDecision; $('#modal').classList.remove('is-visible');
+  const comment = ($('#ap-comment')||{}).value || '';
+  AUDIT.push(['now', c.id, 'Human', kind==='approve'?'Approved '+cand.v:kind==='reject'?'Rejected recommendation':'Reassigned case', 'Approval workflow', 'Awaiting approval', kind==='approve'?'Approved':kind==='reject'?'Routed to human':'Reassigned', 'Yes']);
+  if (kind==='approve'){
+    AUDIT.push(['now', c.id, 'AI agent', 'Applied '+cand.v+', reprocessed', 'Controlled reprocessing service', 'Status '+c.status, 'Status 53; sales order created (sample)', 'Yes']);
+    c.state='Resolved'; c.done=6; c.steps[4]='Approved correction applied; reprocessed through controlled service'; c.steps[5]='IDoc status 53; sales order created (sample)';
+    toast('Approved', 'IDoc '+c.id+' reprocessed. Status 53.');
+  } else if (kind==='reject'){
+    c.state='Routed to OTC team'; c.mode='Human resolution'; c.steps[4]='Recommendation rejected; case routed to OTC team'; toast('Rejected','Case routed to OTC team.');
+  } else { c.owner='Another analyst'; toast('Reassigned','Case reassigned.'); }
+  approvalCase = null; currentCase = c.id; show('screen-case');
+};
+function toast(t, m){ $('#toast-title').textContent=t; $('#toast-text').textContent=m; $('#toast').classList.add('show'); setTimeout(()=>$('#toast').classList.remove('show'), 3500); }
+
+/* ---------- Playbooks ---------- */
+$('#rules-body').innerHTML = RULES.map((r,i)=>`<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td>${modeTag(r[2])}</td><td>${r[3]}</td><td>
+ <div class="bx--toggle-input bx--toggle-input--small" style="display:block"><input class="bx--toggle-input bx--toggle-input--small" type="checkbox" id="rule-${i}" ${r[4]?'checked':''}><label class="bx--toggle-input__label" for="rule-${i}"><span class="bx--toggle__switch"><span class="bx--toggle__text--off" aria-hidden="true">Off</span><span class="bx--toggle__text--on" aria-hidden="true">On</span></span></label></div></td></tr>`).join('');
+
+/* ---------- Audit ---------- */
+function renderAudit(){
+  const sel = $('#a-case'); if (sel.options.length===1) CASES.forEach(c => sel.add(new Option(c.id, c.id)));
+  const fc = sel.value, fa = $('#a-actor').value;
+  $('#audit-body').innerHTML = AUDIT.filter(a => (!fc||a[1]===fc)&&(!fa||a[2]===fa)).map(a=>`<tr><td>${a[0]}</td><td class="mono">${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td><td>${a[4]}</td><td>${a[5]}</td><td>${a[6]}</td><td>${a[7]}</td></tr>`).join('') || '<tr><td colspan="8">No entries.</td></tr>';
+}
+['#a-case','#a-actor'].forEach(s => $(s).addEventListener('change', renderAudit));
+
+/* ---------- Pilot ---------- */
+progress($('#phase-progress'), ['Weeks 1-2: Discover','Weeks 3-5: Build','Weeks 6-7: Pilot','Weeks 8-10: Automate'], 2);
+
+show('screen-dashboard');
+</script>
+</body>
+</html>
